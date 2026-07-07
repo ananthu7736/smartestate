@@ -1,0 +1,242 @@
+<!-- Toast Overlay Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+  @for (toast of toastService.toasts(); track toast.id) {
+  <div class="toast show glass-card border-{{toast.type}} align-items-center mb-2 animate-fade-in" role="alert"
+    aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">
+        @if (toast.type === 'success') {
+        <i class="bi bi-check-circle-fill text-success me-2"></i>
+        } @else if (toast.type === 'danger') {
+        <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+        } @else {
+        <i class="bi bi-info-circle-fill text-info me-2"></i>
+        }
+        {{ toast.message }}
+      </div>
+      <button type="button" class="btn-close me-2 m-auto" (click)="toastService.remove(toast.id)"
+        aria-label="Close"></button>
+    </div>
+  </div>
+  }
+</div>
+
+<!-- Header / Navigation Bar -->
+<nav class="navbar navbar-expand-lg glass-nav sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+      <div class="bg-primary text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+        style="width: 40px; height: 40px;">
+        <i class="bi bi-building-up fs-5"></i>
+      </div>
+      <span class="fw-extrabold fs-4 tracking-tight" style="color: var(--primary-color);">Smart<span
+          class="text-secondary-custom" style="color: var(--secondary-color);">Estate</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item">
+          <a class="nav-link px-3 fw-semibold" routerLink="/" routerLinkActive="active"
+            [routerLinkActiveOptions]="{exact: true}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3 fw-semibold" routerLink="/properties" routerLinkActive="active">Properties</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3 fw-semibold" routerLink="/about" routerLinkActive="active">About SDG 11</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Dark Mode Toggle -->
+        <button
+          class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center"
+          (click)="toggleDarkMode()" title="Toggle Dark/Light Mode" style="width: 40px; height: 40px;">
+          <i class="bi" [ngClass]="isDarkMode() ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill'"></i>
+        </button>
+
+        @if (authService.isAuthenticated()) {
+        @if (authService.isSeller()) {
+        <a class="btn btn-secondary-custom d-flex align-items-center gap-2 px-3 py-2 text-white text-decoration-none"
+          routerLink="/seller/dashboard" [queryParams]="{action: 'add'}">
+          <i class="bi bi-house-add"></i> Add Property
+        </a>
+        }
+        <!-- Notifications dropdown -->
+        <div class="position-relative">
+          <button
+            class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center"
+            (click)="toggleNotifications()" style="width: 40px; height: 40px;">
+            <i class="bi bi-bell-fill"></i>
+            @if (notificationService.unreadCount() > 0) {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ notificationService.unreadCount() }}
+            </span>
+            }
+          </button>
+
+          @if (showNotificationsDropdown()) {
+          <div class="dropdown-menu dropdown-menu-end show glass-card p-2 shadow position-absolute"
+            style="width: 320px; right: 0; top: 50px; display: block; max-height: 400px; overflow-y: auto;">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2 px-2">
+              <span class="fw-bold">Notifications</span>
+              <span class="badge bg-secondary">{{ notificationService.unreadCount() }} New</span>
+            </div>
+
+            @if (notificationService.notifications().length === 0) {
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-bell-slash fs-2 d-block mb-1"></i>
+              No notifications
+            </div>
+            }
+
+            @for (notif of notificationService.notifications(); track notif.id) {
+            <div class="dropdown-item p-2 rounded mb-1 d-flex flex-column border-bottom-0"
+              [ngClass]="notif.isRead ? 'opacity-75' : 'bg-primary bg-opacity-10 fw-semibold'">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <span style="font-size: 0.85rem; white-space: normal;">{{ notif.message }}</span>
+                @if (!notif.isRead) {
+                <button class="btn btn-sm btn-link p-0 text-decoration-none" (click)="markAsRead(notif.id, $event)">Mark
+                  read</button>
+                }
+              </div>
+              <span class="text-muted mt-1" style="font-size: 0.75rem;">{{ notif.createdAt | date:'shortTime' }}</span>
+            </div>
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Dashboard Links & Logout -->
+        <div class="dropdown">
+          <button class="btn btn-primary-custom d-flex align-items-center gap-2 px-3 py-2" type="button"
+            id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle"></i>
+            {{ authService.currentUser()?.name }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end glass-card shadow p-2 mt-2" aria-labelledby="userMenuButton">
+            <li>
+              @if (authService.isBuyer()) {
+              <a class="dropdown-item rounded py-2" routerLink="/buyer/dashboard"><i
+                  class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+              } @else if (authService.isSeller()) {
+              <a class="dropdown-item rounded py-2" routerLink="/seller/dashboard"><i
+                  class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+              } @else if (authService.isAdmin()) {
+              <a class="dropdown-item rounded py-2" routerLink="/admin/dashboard"><i
+                  class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+              }
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li>
+              <button class="dropdown-item rounded py-2 text-danger" (click)="logout()"><i
+                  class="bi bi-box-arrow-right me-2"></i>Logout</button>
+            </li>
+          </ul>
+        </div>
+        } @else {
+        <!-- Login Portals Group -->
+        <div class="dropdown">
+          <button class="btn btn-primary-custom px-4" type="button" id="loginDropdown" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            Sign In <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem;"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end glass-card shadow p-2 mt-2" aria-labelledby="loginDropdown"
+            style="min-width: 200px;">
+            <li>
+              <h6 class="dropdown-header text-uppercase text-muted" style="font-size: 0.7rem;">Select Portal</h6>
+            </li>
+            <li><a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" routerLink="/login"
+                [queryParams]="{role: 'buyer'}"><i class="bi bi-person text-primary"></i> Buyer Portal</a></li>
+            <li><a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" routerLink="/login"
+                [queryParams]="{role: 'seller'}"><i class="bi bi-house-gear text-success"></i> Seller Portal</a></li>
+            <li><a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" routerLink="/login"
+                [queryParams]="{role: 'admin'}"><i class="bi bi-shield-lock text-dark"></i> Admin Portal</a></li>
+          </ul>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Router Content -->
+<main class="min-vh-100 py-4 animate-fade-in">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Footer -->
+<footer class="pt-5 pb-4 border-top mt-5" style="background: rgba(15, 23, 42, 0.02);">
+  <div class="container">
+    <div class="row g-4 justify-content-between">
+      <div class="col-lg-4 col-md-6">
+        <a class="d-flex align-items-center gap-2 text-decoration-none mb-3" routerLink="/">
+          <div class="bg-primary text-white p-2 rounded-3 d-flex align-items-center justify-content-center"
+            style="width: 36px; height: 36px;">
+            <i class="bi bi-building-up fs-6"></i>
+          </div>
+          <span class="fw-bold fs-5 text-dark" style="color: var(--primary-color);">SmartEstate</span>
+        </a>
+        <p class="text-muted" style="font-size: 0.9rem;">
+          Supporting UN Sustainable Development Goal 11 by helping communities find smart, safe, resilient, and
+          sustainable housing choices.
+        </p>
+        <div class="d-flex gap-3 mt-4">
+          <a href="#" class="text-muted fs-5"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="text-muted fs-5"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="text-muted fs-5"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="text-muted fs-5"><i class="bi bi-linkedin"></i></a>
+        </div>
+      </div>
+
+      <div class="col-lg-2 col-md-3">
+        <h6 class="fw-bold text-uppercase tracking-wider mb-3 text-muted" style="font-size: 0.75rem;">Navigation</h6>
+        <ul class="list-unstyled d-flex flex-column gap-2" style="font-size: 0.9rem;">
+          <li><a routerLink="/" class="text-muted text-decoration-none">Home</a></li>
+          <li><a routerLink="/properties" class="text-muted text-decoration-none">Properties</a></li>
+          <li><a routerLink="/about" class="text-muted text-decoration-none">About SDG 11</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-2 col-md-3">
+        <h6 class="fw-bold text-uppercase tracking-wider mb-3 text-muted" style="font-size: 0.75rem;">Legal & Support
+        </h6>
+        <ul class="list-unstyled d-flex flex-column gap-2" style="font-size: 0.9rem;">
+          <li><a href="#" class="text-muted text-decoration-none">Privacy Policy</a></li>
+          <li><a href="#" class="text-muted text-decoration-none">Terms of Service</a></li>
+          <li><a href="#" class="text-muted text-decoration-none">Contact Support</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <h6 class="fw-bold text-uppercase tracking-wider mb-3 text-muted" style="font-size: 0.75rem;">Newsletter</h6>
+        <p class="text-muted" style="font-size: 0.85rem;">Subscribe to get the latest listings and sustainable living
+          updates.</p>
+        <div class="input-group mb-3">
+          <input type="email" class="form-control" placeholder="Your email" aria-label="Subscribe"
+            style="border-radius: 8px 0 0 8px;">
+          <button class="btn btn-primary" type="button" style="border-radius: 0 8px 8px 0;">Subscribe</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4 pt-3 border-top justify-content-between align-items-center">
+      <div class="col-md-6 text-center text-md-start">
+        <p class="text-muted mb-0" style="font-size: 0.85rem;">&copy; 2026 SmartEstate. All rights reserved. Created for
+          SDG Goal 11.</p>
+      </div>
+      <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+        <span class="badge bg-success bg-opacity-10 text-success p-2 rounded-pill" style="font-size: 0.8rem;">
+          <i class="bi bi-globe-americas me-1"></i> SDG 11: Sustainable Cities & Communities
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
