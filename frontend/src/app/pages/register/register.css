@@ -1,0 +1,9 @@
+.register-wrapper {
+  transition: all 0.5s ease;
+}
+.theme-buyer {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+.theme-seller {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}

@@ -1,0 +1,19 @@
+.login-wrapper {
+  transition: all 0.5s ease;
+}
+.theme-buyer {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+}
+.theme-seller {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}
+.theme-admin {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+.nav-pills .nav-link {
+  color: var(--text-secondary);
+}
+.nav-pills .nav-link.active {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+}

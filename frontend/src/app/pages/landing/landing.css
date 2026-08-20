@@ -1,0 +1,9 @@
+.hero-section {
+  min-height: 85vh;
+  border-bottom-left-radius: 40px;
+  border-bottom-right-radius: 40px;
+}
+.search-panel {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
